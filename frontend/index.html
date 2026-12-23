@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes App</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.5; color: #1f2933; background: #f4f7f9; }
+    main { max-width: 640px; margin: 0 auto; padding: 48px 24px; }
+    form { display: flex; gap: 8px; margin: 24px 0; }
+    input { flex: 1; min-width: 0; padding: 10px; font-size: 1rem; border: 1px solid #7b8794; border-radius: 6px; }
+    button { padding: 10px 16px; font-size: 1rem; color: white; background: #0b63b5; border: 0; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #084c8c; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px; background: white; border-radius: 6px; }
+    li span { overflow-wrap: anywhere; }
+    li button { background: #b42318; padding: 6px 12px; font-size: 0.9rem; }
+    li button:hover { background: #8a1a11; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Notes App</h1>
+    <p id="status" role="status">Checking the database...</p>
+    <form id="form">
+      <input id="text" aria-label="New note" placeholder="Write a note" maxlength="255" required>
+      <button type="submit">Add</button>
+    </form>
+    <ul id="notes"></ul>
+  </main>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const listEl = document.getElementById("notes");
+    const textEl = document.getElementById("text");
+
+    // Every call goes to /api/..., which nginx forwards to the API container
+    async function api(path, options) {
+      const res = await fetch("/api" + path, options);
+      if (!res.ok) throw new Error("API returned " + res.status);
+      return res.status === 204 ? null : res.json();
+    }
+
+    async function load() {
+      const health = await api("/health");
+      statusEl.textContent = "Connected to database at: " + health.database;
+      const notes = await api("/notes");
+      listEl.replaceChildren(...notes.map((note) => {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = note.text;
+        const del = document.createElement("button");
+        del.type = "button";
+        del.textContent = "Delete";
+        del.addEventListener("click", () =>
+          run(() => api("/notes/" + note.id, { method: "DELETE" })));
+        li.append(span, del);
+        return li;
+      }));
+    }
+
+    async function run(action) {
+      try {
+        if (action) await action();
+        await load();
+      } catch (err) {
+        statusEl.textContent = "Problem: " + err.message + ". Check the API logs.";
+      }
+    }
+
+    document.getElementById("form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      run(async () => {
+        await api("/notes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: textEl.value }),
+        });
+        textEl.value = "";
+      });
+    });
+
+    run();
+  </script>
+</body>
+</html>

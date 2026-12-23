@@ -1,0 +1,16 @@
+# EC2: only web and api run here. The database is RDS.
+name: notes-prod
+
+services:
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env   # RDS address and password, created on the server

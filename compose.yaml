@@ -1,0 +1,35 @@
+# LOCAL: all three tiers run as containers on your PC
+name: notes-local
+
+services:
+  web:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_USER: appuser
+      DB_PASSWORD: localpassword   # local testing only
+      DB_NAME: appdb
+      DB_SSL: "false"
+    depends_on:
+      - db
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: appdb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: localpassword
+      MYSQL_ROOT_PASSWORD: localrootpassword
+    volumes:
+      - db-data:/var/lib/mysql   # keeps data when the container is removed
+
+volumes:
+  db-data:
