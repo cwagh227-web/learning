@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My First Docker Website</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      line-height: 1.6;
+      color: #1f2933;
+      background: #f4f7f9;
+    }
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 64px 24px;
+    }
+    h1 { line-height: 1.2; }
+    button {
+      padding: 10px 18px;
+      font-size: 1rem;
+      color: white;
+      background: #0b63b5;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background: #084c8c; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hello from Docker!</h1>
+    <p>If you can see this page, nginx is serving it from inside your container.</p>
+    <button id="btn" type="button">Click me</button>
+    <p id="message" aria-live="polite"></p>
+  </main>
+
+  <script>
+    let clicks = 0;
+    document.getElementById("btn").addEventListener("click", () => {
+      clicks++;
+      document.getElementById("message").textContent = "Button clicks: " + clicks;
+    });
+  </script>
+</body>
+</html>
